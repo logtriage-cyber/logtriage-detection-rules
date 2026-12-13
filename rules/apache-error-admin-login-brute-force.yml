@@ -3,8 +3,9 @@
 # Source + explanation: https://logtriage.app/rules/apache-error-admin-login-brute-force/
 # Validated against a real sample log (malicious/apache_error_attack.log): fires on the malicious sample, silent on the benign one.
 
-title: Apache mod_auth_basic Brute Force Against Protected Endpoint
-id: 542b7b94-6904-4213-9a57-260875d7d55b
+title: Apache mod_auth_basic Brute Force Against Protected Endpoint (single event)
+id: 2dd706a1-1d11-5f22-ba28-546ee8c15cb5
+name: apache_error_admin_login_brute_force_event
 status: experimental
 description: >
   Detects a burst of HTTP Basic authentication failures logged by mod_auth_basic
@@ -24,8 +25,7 @@ detection:
     message|contains:
       - 'AH01617'
       - 'AH01618'
-  timeframe: 5m
-  condition: selection | count() by client >= 10
+  condition: selection
 falsepositives:
   - A user repeatedly mistyping their password against a protected admin path
   - Many users behind a shared NAT or proxy egress IP hitting the same protected path
@@ -34,3 +34,29 @@ tags:
   - attack.credential_access
   - attack.t1110.001
   - attack.t1110.003
+---
+title: Apache mod_auth_basic Brute Force Against Protected Endpoint
+id: 542b7b94-6904-4213-9a57-260875d7d55b
+status: experimental
+description: Fires when matching events of 'Apache mod_auth_basic Brute Force Against Protected Endpoint (single
+  event)' from one client reach at least 10 within 5m.
+author: LogTriage
+date: 2026/11/09
+modified: 2026/12/13
+correlation:
+  type: event_count
+  rules:
+  - apache_error_admin_login_brute_force_event
+  group-by:
+  - client
+  timespan: 5m
+  condition:
+    gte: 10
+falsepositives:
+- A user repeatedly mistyping their password against a protected admin path
+- Many users behind a shared NAT or proxy egress IP hitting the same protected path
+level: high
+tags:
+- attack.credential_access
+- attack.t1110.001
+- attack.t1110.003

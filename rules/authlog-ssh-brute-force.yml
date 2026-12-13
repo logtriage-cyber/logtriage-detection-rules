@@ -3,8 +3,9 @@
 # Source + explanation: https://logtriage.app/rules/authlog-ssh-brute-force/
 # Validated against a real sample log (malicious/authlog_brute_force.log): fires on the malicious sample, silent on the benign one.
 
-title: SSH Brute Force / User Enumeration in auth.log
-id: 3f9c1d47-6b28-4a95-8e13-7d40c2a5b6f1
+title: SSH Brute Force / User Enumeration in auth.log (single event)
+id: bc2bdc44-e834-5465-b6e1-058a73cb8084
+name: authlog_ssh_brute_force_event
 status: experimental
 description: >
   Detects SSH password brute-forcing and username enumeration against a Linux
@@ -19,7 +20,7 @@ references:
   - https://attack.mitre.org/techniques/T1110/003/
 author: LogTriage
 date: 2026/08/04
-modified: 2026/10/20
+modified: 2026/12/13
 logsource:
   product: linux
   service: sshd
@@ -28,8 +29,7 @@ detection:
     message|contains: 'Failed password for'
   invalid_user:
     message|contains: 'Invalid user'
-  timeframe: 5m
-  condition: (failed_password or invalid_user) | count() by src_ip >= 10
+  condition: (failed_password or invalid_user)
 falsepositives:
   - Stale key or expired password retried in a loop by one account
   - Expired credential on a monitoring or backup agent (allowlist its IP)
@@ -39,3 +39,30 @@ tags:
   - attack.credential_access
   - attack.t1110.001
   - attack.t1110.003
+---
+title: SSH Brute Force / User Enumeration in auth.log
+id: 3f9c1d47-6b28-4a95-8e13-7d40c2a5b6f1
+status: experimental
+description: Fires when matching events of 'SSH Brute Force / User Enumeration in auth.log (single event)' from
+  one src_ip reach at least 10 within 5m.
+author: LogTriage
+date: 2026/08/04
+modified: 2026/12/13
+correlation:
+  type: event_count
+  rules:
+  - authlog_ssh_brute_force_event
+  group-by:
+  - src_ip
+  timespan: 5m
+  condition:
+    gte: 10
+falsepositives:
+- Stale key or expired password retried in a loop by one account
+- Expired credential on a monitoring or backup agent (allowlist its IP)
+- Background internet scanning on an exposed host with no fail2ban
+level: medium
+tags:
+- attack.credential_access
+- attack.t1110.001
+- attack.t1110.003

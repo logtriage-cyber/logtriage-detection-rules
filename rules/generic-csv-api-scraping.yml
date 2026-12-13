@@ -3,8 +3,9 @@
 # Source + explanation: https://logtriage.app/rules/generic-csv-api-scraping/
 # Validated against a real sample log (malicious/generic_api_scraper.csv): fires on the malicious sample, silent on the benign one.
 
-title: High-Volume API Scraping by Scripted Client
-id: 862e8a71-38a3-4553-ba44-b52b1771a084
+title: High-Volume API Scraping by Scripted Client (single event)
+id: e08c8a37-ac8e-579c-a317-663f270a0cf7
+name: generic_csv_api_scraping_event
 status: experimental
 description: >
   Detects a single source rapidly calling export, query, search and report
@@ -29,8 +30,7 @@ detection:
       - '/api/v1/search'
       - '/api/v1/reports'
     status_code: 200
-  timeframe: 1m
-  condition: selection | count() by ip_address >= 5
+  condition: selection
 falsepositives:
   - Scheduled internal job or ETL pipeline using python-requests on a fixed schedule
   - QA or monitoring script paginating through the API
@@ -40,3 +40,30 @@ tags:
   - attack.collection
   - attack.t1119
   - attack.t1213
+---
+title: High-Volume API Scraping by Scripted Client
+id: 862e8a71-38a3-4553-ba44-b52b1771a084
+status: experimental
+description: Fires when matching events of 'High-Volume API Scraping by Scripted Client (single event)' from one
+  ip_address reach at least 5 within 1m.
+author: LogTriage
+date: 2026/11/09
+modified: 2026/12/13
+correlation:
+  type: event_count
+  rules:
+  - generic_csv_api_scraping_event
+  group-by:
+  - ip_address
+  timespan: 1m
+  condition:
+    gte: 5
+falsepositives:
+- Scheduled internal job or ETL pipeline using python-requests on a fixed schedule
+- QA or monitoring script paginating through the API
+- Ad-hoc export run through a Python client during a migration
+level: medium
+tags:
+- attack.collection
+- attack.t1119
+- attack.t1213

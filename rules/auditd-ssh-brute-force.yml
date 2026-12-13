@@ -3,8 +3,9 @@
 # Source + explanation: https://logtriage.app/rules/auditd-ssh-brute-force/
 # Validated against a real sample log (malicious/auditd_ssh_bruteforce.log): fires on the malicious sample, silent on the benign one.
 
-title: SSH Brute Force Authentication Failures in auditd
-id: 319cdc1d-145d-46c9-8976-d0cd9bcbb1c7
+title: SSH Brute Force Authentication Failures in auditd (single event)
+id: 30f13e06-05e4-5858-b92b-e82a511f27ac
+name: auditd_ssh_brute_force_event
 status: experimental
 description: >
   Detects a burst of failed SSH authentication attempts recorded by auditd's
@@ -25,8 +26,7 @@ detection:
   selection:
     exe: '/usr/sbin/sshd'
     res: 'failed'
-  timeframe: 5m
-  condition: selection | count() by addr >= 10
+  condition: selection
 falsepositives:
   - Misconfigured client or expired keypair producing legitimate failure bursts
   - Authentication testing by vulnerability scanners or monitoring tools
@@ -34,3 +34,28 @@ level: high
 tags:
   - attack.credential_access
   - attack.t1110.001
+---
+title: SSH Brute Force Authentication Failures in auditd
+id: 319cdc1d-145d-46c9-8976-d0cd9bcbb1c7
+status: experimental
+description: Fires when matching events of 'SSH Brute Force Authentication Failures in auditd (single event)' from
+  one addr reach at least 10 within 5m.
+author: LogTriage
+date: 2026/10/26
+modified: 2026/12/13
+correlation:
+  type: event_count
+  rules:
+  - auditd_ssh_brute_force_event
+  group-by:
+  - addr
+  timespan: 5m
+  condition:
+    gte: 10
+falsepositives:
+- Misconfigured client or expired keypair producing legitimate failure bursts
+- Authentication testing by vulnerability scanners or monitoring tools
+level: high
+tags:
+- attack.credential_access
+- attack.t1110.001

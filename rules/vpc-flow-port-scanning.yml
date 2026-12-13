@@ -3,8 +3,9 @@
 # Source + explanation: https://logtriage.app/rules/vpc-flow-port-scanning/
 # Validated against a real sample log (malicious/vpc_flow_malicious.log): fires on the malicious sample, silent on the benign one.
 
-title: AWS VPC Flow — Port Scanning (REJECT fan-out)
-id: 7b3e9a42-6c18-4d57-8a21-1f9c4e2d6b05
+title: "AWS VPC Flow \u2014 Port Scanning (REJECT fan-out) (single event)"
+id: 20655047-79a2-5fb1-b6f3-91dfc64bf8ff
+name: vpc_flow_port_scanning_event
 status: experimental
 description: >
   Detects a single source address generating a burst of rejected connections
@@ -15,15 +16,14 @@ references:
   - https://attack.mitre.org/techniques/T1046/
 author: LogTriage
 date: 2026/06/23
-modified: 2026/10/20
+modified: 2026/12/13
 logsource:
   product: aws
   service: vpcflow
 detection:
   selection:
     action: 'REJECT'
-  timeframe: 5m
-  condition: selection | count(dstport) by srcaddr > 15
+  condition: selection
 falsepositives:
   - Authorized vulnerability scanners (allowlist source IPs)
   - Load balancer / health-check fan-out
@@ -32,3 +32,30 @@ tags:
   - attack.discovery
   - attack.reconnaissance
   - attack.t1046
+---
+title: AWS VPC Flow — Port Scanning (REJECT fan-out)
+id: 7b3e9a42-6c18-4d57-8a21-1f9c4e2d6b05
+status: experimental
+description: Fires when distinct dstport values of 'AWS VPC Flow — Port Scanning (REJECT fan-out) (single event)'
+  from one srcaddr reach more than 15 within 5m.
+author: LogTriage
+date: 2026/06/23
+modified: 2026/12/13
+correlation:
+  type: value_count
+  rules:
+  - vpc_flow_port_scanning_event
+  group-by:
+  - srcaddr
+  timespan: 5m
+  condition:
+    gt: 15
+    field: dstport
+falsepositives:
+- Authorized vulnerability scanners (allowlist source IPs)
+- Load balancer / health-check fan-out
+level: medium
+tags:
+- attack.discovery
+- attack.reconnaissance
+- attack.t1046
